@@ -1,0 +1,52 @@
+@startuml 03-ia-ennemis
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Enemy {
+  - behavior : EnemyBehavior
+}
+
+interface EnemyBehavior <<Strategy>> {
+  + chooseAction(self : Enemy, battle : Battle) : Action
+}
+class DritosBehavior
+class MramenBehavior
+class FiglinBehavior
+class TrollBehavior {
+  - phase : TrollPhase
+}
+
+interface TrollPhase <<State>> {
+  + getDamageMultiplier() : double
+  + canBeImprisoned() : boolean
+}
+class PhaseOne
+class PhaseTwo
+
+class WeightedWheel<T> {
+  + add(option : T, weight : double) : void
+  + spin(random : Random, excluded : Set<T>) : T
+}
+
+class EnemyFactory <<Factory>> {
+  + create(type : EnemyType) : Enemy
+  + createEncounter(nodeId : int) : List<Enemy>
+}
+
+Enemy o-- EnemyBehavior
+EnemyBehavior <|.. DritosBehavior
+EnemyBehavior <|.. MramenBehavior
+EnemyBehavior <|.. FiglinBehavior
+EnemyBehavior <|.. TrollBehavior
+
+TrollBehavior o-- TrollPhase
+TrollPhase <|.. PhaseOne
+TrollPhase <|.. PhaseTwo
+
+DritosBehavior --> WeightedWheel
+MramenBehavior --> WeightedWheel
+TrollPhase --> WeightedWheel
+
+TrollBehavior ..> EnemyFactory : invoque un Figlin
+EnemyFactory ..> Enemy : crée
+@enduml

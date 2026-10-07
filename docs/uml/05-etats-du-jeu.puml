@@ -1,0 +1,11 @@
+@startuml 05-etats-du-jeu
+[*] --> Menu
+Menu --> Carte : Jouer
+Menu --> [*] : Quitter
+Carte --> Combat : clic sur un nœud disponible
+Combat --> Carte : victoire (nœud 1 ou 2)
+Combat --> Victoire : victoire contre le boss
+Combat --> GameOver : défaite
+GameOver --> Carte : retour devant le nœud perdu
+Victoire --> Menu
+@enduml

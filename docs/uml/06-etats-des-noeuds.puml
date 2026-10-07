@@ -1,0 +1,12 @@
+@startuml 06-etats-des-noeuds
+state "Verrouillé (gris)" as Verrouille
+state "Disponible (rouge)" as Disponible
+state "Terminé (bleu)" as Termine
+
+[*] --> Verrouille : nœuds 2 et 3
+[*] --> Disponible : nœud 1
+Verrouille --> Disponible : nœud précédent terminé
+Disponible --> Termine : combat gagné
+Disponible --> Disponible : combat perdu
+Termine --> [*]
+@enduml

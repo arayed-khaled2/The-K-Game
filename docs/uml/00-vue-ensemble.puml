@@ -1,0 +1,35 @@
+@startuml 00-vue-ensemble
+skinparam packageStyle rectangle
+hide members
+
+package core {
+  class Game
+  interface GameState
+}
+package level {
+  class WorldMap
+  class LevelNode
+}
+package model {
+  class Battle
+  abstract class Combatant
+  abstract class Hero
+  class Enemy
+  abstract class Skill
+  interface Action
+}
+package ai {
+  interface EnemyBehavior
+  class EnemyFactory
+}
+package view {
+  class BattleView
+  class HudView
+}
+
+core ..> level : affiche la carte
+core ..> model : lance les combats
+level ..> ai : crée les rencontres
+model ..> ai : comportement des ennemis
+view ..> model : observe
+@enduml

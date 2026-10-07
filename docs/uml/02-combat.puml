@@ -1,0 +1,78 @@
+@startuml 02-combat
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Battle {
+  - heroes : List<Hero>
+  - enemies : List<Enemy>
+  - random : Random
+  + playTurn(heroActions : List<Action>) : void
+  - flipCoin() : Side
+  + isOver() : boolean
+}
+
+interface Action <<Command>> {
+  + execute(battle : Battle) : void
+  + isPriority() : boolean
+}
+class AttackAction
+class SkillAction
+class ItemAction
+
+abstract class Combatant {
+  - hp : int
+  - maxHp : int
+  - shield : int
+  + takeDamage(amount : int) : void
+  + heal(amount : int) : void
+  + isAlive() : boolean
+}
+abstract class Hero {
+  - pc : int
+  + spendPc(cost : int) : void
+}
+class Chef
+class MadSorcerer
+class Dragon
+class Enemy {
+  - behavior : EnemyBehavior
+  + chooseAction(battle : Battle) : Action
+}
+
+abstract class Skill {
+  - cost : int
+  - cooldown : int
+  - priority : boolean
+  + {abstract} apply(user : Combatant, targets : List<Combatant>) : void
+}
+class StatusEffect {
+  - remainingTurns : int
+  + tick(owner : Combatant) : void
+}
+
+interface BattleListener <<Observer>> {
+  + onCombatantChanged(c : Combatant) : void
+  + onBattleEnded(victory : boolean) : void
+}
+class HudView
+
+Battle o-- "3" Hero
+Battle o-- "1..*" Enemy
+Battle ..> Action : exécute
+Battle --> "*" BattleListener : notifie
+
+Action <|.. AttackAction
+Action <|.. SkillAction
+Action <|.. ItemAction
+SkillAction --> Skill
+
+Combatant <|-- Hero
+Combatant <|-- Enemy
+Hero <|-- Chef
+Hero <|-- MadSorcerer
+Hero <|-- Dragon
+Hero *-- "1..*" Skill
+Combatant o-- "*" StatusEffect
+
+BattleListener <|.. HudView
+@enduml

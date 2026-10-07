@@ -1,0 +1,47 @@
+@startuml 01-etats-et-carte
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Game {
+  - currentState : GameState
+  + changeState(next : GameState) : void
+}
+interface GameState <<State>> {
+  + enter() : void
+  + update(dt : double) : void
+  + exit() : void
+}
+class MenuState
+class WorldMapState
+class BattleState
+class VictoryState
+class GameOverState
+
+class WorldMap {
+  - nodes : List<LevelNode>
+  + load(path : String) : WorldMap
+}
+class LevelNode {
+  - state : NodeState
+  - encounterId : int
+  + complete() : void
+  + unlock() : void
+}
+enum NodeState {
+  LOCKED
+  AVAILABLE
+  COMPLETED
+}
+
+Game o-- GameState
+GameState <|.. MenuState
+GameState <|.. WorldMapState
+GameState <|.. BattleState
+GameState <|.. VictoryState
+GameState <|.. GameOverState
+
+WorldMapState --> WorldMap
+WorldMap *-- "3" LevelNode
+LevelNode --> NodeState
+LevelNode --> LevelNode : next
+@enduml
