@@ -1,8 +1,0 @@
-@startuml 07-phases-du-troll
-state "Phase 1" as Phase1 : dégâts normaux (5, 7, 15)\nsensible à la Prison de flammes
-state "Phase 2" as Phase2 : dégâts x1,5 (7, 10, 22)\nimmunisé à la Prison de flammes\ninvocation de Figlins (2 max)
-
-[*] --> Phase1 : début du combat (80 PV)
-Phase1 --> Phase2 : PV <= 40
-Phase2 --> [*] : PV = 0
-@enduml
