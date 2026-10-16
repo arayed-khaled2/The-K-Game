@@ -1,0 +1,14 @@
+@startuml 07-ia-mramen
+start
+:Roue : Attaque 1 (3 dégâts) 50 %,
+Attaque 2 (5 dégâts) 25 %,
+Attaque 3 (10 dégâts) 25 %;
+if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
+  :Retirer cette attaque de la roue;
+endif
+:Tourner la roue
+(probabilités recalculées);
+:Retenir le coup pour le prochain tour;
+:Attaquer un héros vivant au hasard;
+stop
+@enduml

@@ -1,0 +1,34 @@
+@startuml 05-parcours-du-jeu
+title Parcours du jeu
+
+start
+:Menu principal;
+
+if (Choix du joueur ?) then (Quitter)
+  stop
+else (Jouer)
+endif
+
+:Carte du monde : nœud 1 disponible (rouge),
+nœuds 2 et 3 verrouillés (gris);
+
+repeat
+  :Clic sur le nœud disponible (rouge);
+  :Combat contre les ennemis du nœud;
+  :Fin du combat : PV et PC restaurés;
+
+  if (Combat gagné ?) then (non)
+    :Écran Game Over;
+    :Retour sur la carte,
+    le nœud reste rouge;
+  else (oui)
+    :Le nœud devient terminé (bleu);
+    if (C'était le Troll de Voralf (nœud 3) ?) then (oui)
+      :Écran de victoire : le K est récupéré;
+      stop
+    else (non)
+      :Le nœud suivant devient disponible (rouge);
+    endif
+  endif
+repeat while
+@enduml

@@ -411,7 +411,8 @@ Le projet sera organisé de manière à séparer au maximum la logique du jeu de
 ```text
 src/main/java/
 ├── core/      : boucle de jeu, gestion des états, inputs
-├── model/     : héros, ennemis, compétences, objets, combat
+├── battle/    : combat : Battle, actions, BattleListener
+├── model/     : héros, ennemis, compétences, objets
 │                (logique pure)
 ├── ai/        : roues pondérées et comportements des ennemis
 ├── level/     : carte du monde, nœuds et chargement des fichiers

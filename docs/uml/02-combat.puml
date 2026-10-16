@@ -1,78 +1,70 @@
 @startuml 02-combat
-skinparam classAttributeIconSize 0
+title Combat (patterns Command, Observer, Template Method)
 hide empty members
 
-class Battle {
-  - heroes : List<Hero>
-  - enemies : List<Enemy>
-  - random : Random
-  + playTurn(heroActions : List<Action>) : void
-  - flipCoin() : Side
-  + isOver() : boolean
-}
+class Battle <<prévu>>
 
-interface Action <<Command>> {
-  + execute(battle : Battle) : void
-  + isPriority() : boolean
+interface Action <<Command>> <<prévu>> {
+  + execute()
 }
-class AttackAction
-class SkillAction
-class ItemAction
+class AttackAction <<prévu>>
+class SkillAction <<prévu>>
+class ItemAction <<prévu>>
+class EnemyAction <<prévu>>
 
-abstract class Combatant {
-  - hp : int
-  - maxHp : int
-  - shield : int
-  + takeDamage(amount : int) : void
-  + heal(amount : int) : void
-  + isAlive() : boolean
+interface BattleListener <<Observer>> <<prévu>> {
+  + onBattleEnded()
 }
-abstract class Hero {
-  - pc : int
-  + spendPc(cost : int) : void
-}
-class Chef
-class MadSorcerer
-class Dragon
-class Enemy {
-  - behavior : EnemyBehavior
-  + chooseAction(battle : Battle) : Action
-}
+class HudView <<prévu>>
 
-abstract class Skill {
-  - cost : int
-  - cooldown : int
-  - priority : boolean
-  + {abstract} apply(user : Combatant, targets : List<Combatant>) : void
-}
-class StatusEffect {
-  - remainingTurns : int
-  + tick(owner : Combatant) : void
-}
+abstract class Combatant
+abstract class Hero
+class Enemy
+class Chef <<prévu>>
+class MadSorcerer <<prévu>>
+class Dragon <<prévu>>
 
-interface BattleListener <<Observer>> {
-  + onCombatantChanged(c : Combatant) : void
-  + onBattleEnded(victory : boolean) : void
+abstract class StatusEffect <<Template Method>> {
+  + endTurn()
+  # onTurnEnd()
 }
-class HudView
+class FlamePrison
+class SauceCascade
+class ShrillCry
 
-Battle o-- "3" Hero
-Battle o-- "1..*" Enemy
-Battle ..> Action : exécute
-Battle --> "*" BattleListener : notifie
+Battle --> Action : exécute
+Battle --> BattleListener : prévient
+Battle --> Combatant : fait combattre
 
 Action <|.. AttackAction
 Action <|.. SkillAction
 Action <|.. ItemAction
-SkillAction --> Skill
+Action <|.. EnemyAction
+BattleListener <|.. HudView
 
 Combatant <|-- Hero
 Combatant <|-- Enemy
 Hero <|-- Chef
 Hero <|-- MadSorcerer
 Hero <|-- Dragon
-Hero *-- "1..*" Skill
-Combatant o-- "*" StatusEffect
 
-BattleListener <|.. HudView
+Combatant --> StatusEffect : effets
+StatusEffect <|-- FlamePrison
+StatusEffect <|-- SauceCascade
+StatusEffect <|-- ShrillCry
+
+note bottom of Action
+  **Command** : chaque choix
+  devient un objet exécuté plus tard.
+end note
+
+note bottom of BattleListener
+  **Observer** : le HUD est prévenu
+  quand quelque chose change.
+end note
+
+note bottom of StatusEffect
+  **Template Method** : endTurn() est fixe,
+  chaque effet change onTurnEnd().
+end note
 @enduml

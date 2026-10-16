@@ -1,0 +1,32 @@
+@startuml 08-ia-troll
+start
+if (PV <= 40 (moitié des PV max) ?) then (non)
+  :Phase 1, sensible à la Prison de flammes.
+  Roue : Attaque 1 (5) 50 %, Attaque 2 (7) 25 %,
+  Attaque 3 (15) 25 %;
+  if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
+    :Retirer cette attaque de la roue;
+  endif
+else (oui)
+  :Phase 2, immunisé à la Prison de flammes.
+  Roue : Attaque 1 (7) 30 %, Attaque 2 (10) 30 %,
+  Attaque 3 (22) 20 %, Invocation 20 %;
+  if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
+    :Retirer cette attaque de la roue
+    (même si c'était en phase 1);
+  endif
+  if (2 Figlins déjà en vie ?) then (oui)
+    :Retirer l'Invocation de la roue;
+  endif
+endif
+:Tourner la roue
+(probabilités recalculées);
+:Retenir le coup pour le prochain tour;
+if (Coup choisi = Invocation ?) then (oui)
+  :Le combat crée un Figlin
+  (EnemyFactory.createFiglin);
+else (non)
+  :Attaquer un héros vivant au hasard;
+endif
+stop
+@enduml

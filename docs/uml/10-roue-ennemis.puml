@@ -1,0 +1,24 @@
+@startuml 10-roue-ennemis
+start
+:Total = somme des poids
+des options non exclues;
+if (Total = 0 ?) then (oui)
+  :Erreur : aucune option disponible;
+  stop
+else (non)
+endif
+:Tirage = nombre au hasard
+entre 0 et Total;
+while (Reste-t-il une option à lire ?) is (oui)
+  if (Option non exclue ?) then (oui)
+    :Tirage = Tirage - poids de l'option;
+    if (Tirage < 0 ?) then (oui)
+      :Renvoyer cette option;
+      stop
+    endif
+  endif
+endwhile (non)
+:Renvoyer la dernière option non exclue
+(sécurité contre les arrondis);
+stop
+@enduml

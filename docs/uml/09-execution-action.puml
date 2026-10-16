@@ -1,0 +1,37 @@
+@startuml 09-execution-action
+start
+if (Acteur K.O. ou en Prison de flammes ? (canAct)) then (oui)
+  :Action annulée;
+  stop
+else (non)
+endif
+if (Cible déjà K.O. ? (sauf Réanimation céleste)) then (oui)
+  :Action annulée;
+  stop
+else (non)
+endif
+switch (Type d'action ?)
+case (Attaque)
+  :3 dégâts de base;
+case (Compétence)
+  :Dépenser les PC (spendPc);
+  :Lancer le temps de recharge
+  (en tours);
+case (Potion)
+  :PV ou PC remis au maximum
+  (une potion de chaque par combat);
+case (Coup ennemi)
+  :Valeur du coup choisi par l'IA
+  (le x1,5 de la phase 2 est déjà inclus);
+endswitch
+if (L'action inflige des dégâts ?) then (oui)
+  :Appliquer les effets de l'attaquant
+  (Cri strident : -3) (modifyOutgoingDamage);
+  :Le bouclier absorbe d'abord,
+  puis les PV baissent, jamais sous 0 (takeDamage);
+else (non)
+  :Soin plafonné aux PV max, bouclier
+  (le plus fort est gardé) ou autre effet;
+endif
+stop
+@enduml

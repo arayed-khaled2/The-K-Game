@@ -1,0 +1,23 @@
+@startuml 06-ia-dritos
+start
+:Roue : Soin, Attaque, Laser
+(1 chance sur 3 chacun);
+if (PV au maximum ?) then (oui)
+  :Retirer le Soin de la roue;
+endif
+if (Laser utilisé au tour précédent ?) then (oui)
+  :Retirer le Laser de la roue;
+endif
+:Tourner la roue
+(probabilités recalculées);
+:Retenir le coup pour le prochain tour;
+switch (Coup choisi ?)
+case (Soin)
+  :+3 PV pour lui-même;
+case (Attaque)
+  :3 dégâts à un héros vivant au hasard;
+case (Laser)
+  :5 dégâts à un héros vivant au hasard;
+endswitch
+stop
+@enduml

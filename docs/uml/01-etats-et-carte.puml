@@ -1,47 +1,33 @@
 @startuml 01-etats-et-carte
-skinparam classAttributeIconSize 0
+title États du jeu (pattern State)
 hide empty members
 
-class Game {
-  - currentState : GameState
-  + changeState(next : GameState) : void
-}
-interface GameState <<State>> {
-  + enter() : void
-  + update(dt : double) : void
-  + exit() : void
-}
-class MenuState
-class WorldMapState
-class BattleState
-class VictoryState
-class GameOverState
+class Game <<prévu>>
+interface GameState <<State>> <<prévu>>
 
-class WorldMap {
-  - nodes : List<LevelNode>
-  + load(path : String) : WorldMap
-}
-class LevelNode {
-  - state : NodeState
-  - encounterId : int
-  + complete() : void
-  + unlock() : void
-}
-enum NodeState {
+class MenuState <<prévu>>
+class WorldMapState <<prévu>>
+class BattleState <<prévu>>
+class VictoryState <<prévu>>
+class GameOverState <<prévu>>
+
+class LevelNode <<prévu>>
+enum NodeState <<State>> {
   LOCKED
   AVAILABLE
   COMPLETED
 }
 
-Game o-- GameState
+Game --> GameState : état actuel
 GameState <|.. MenuState
 GameState <|.. WorldMapState
 GameState <|.. BattleState
 GameState <|.. VictoryState
 GameState <|.. GameOverState
-
-WorldMapState --> WorldMap
-WorldMap *-- "3" LevelNode
 LevelNode --> NodeState
-LevelNode --> LevelNode : next
+
+note right of GameState
+  **State** : chaque écran est un état.
+  Game passe d'un état à l'autre.
+end note
 @enduml
