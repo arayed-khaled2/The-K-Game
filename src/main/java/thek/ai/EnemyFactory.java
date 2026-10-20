@@ -9,8 +9,8 @@ import thek.model.Enemy;
 public final class EnemyFactory {
 
     private static final int DRITOS_HP = 20;
-    private static final int MRAMEN_HP = 35;
-    private static final int TROLL_HP = 80;
+        private static final int MRAMEN_HP = 45;
+    private static final int TROLL_HP = 70;
     private static final int FIGLIN_HP = 10;
 
     // Classe utilitaire : on ne crée pas d'objet EnemyFactory
@@ -21,13 +21,13 @@ public final class EnemyFactory {
     public static EnemyUnit createDritos() {
         return new EnemyUnit(new Enemy("Dritos", DRITOS_HP), new DritosBehavior());
     }
-
-    /** {@return un nouveau Mramen avec 35 PV et son comportement} */
+    
+    /** {@return un nouveau Mramen avec 45 PV et son comportement} */
     public static EnemyUnit createMramen() {
         return new EnemyUnit(new Enemy("Mramen", MRAMEN_HP), new MramenBehavior());
     }
 
-    /** {@return un nouveau Troll de Voralf avec 80 PV et son comportement} */
+    /** {@return un nouveau Troll de Voralf avec 70 PV et son comportement} */
     public static EnemyUnit createTroll() {
         return new EnemyUnit(new Enemy("Troll de Voralf", TROLL_HP), new TrollBehavior());
     }

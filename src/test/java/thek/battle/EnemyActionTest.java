@@ -65,7 +65,7 @@ class EnemyActionTest {
         troll.enemy().takeDamage(10);
         new EnemyAction(troll, EnemyMove.healSelf("Soin", 3), null).execute(battle);
 
-        assertEquals(73, troll.enemy().getHp());
+        assertEquals(63, troll.enemy().getHp());
     }
 
     @Test

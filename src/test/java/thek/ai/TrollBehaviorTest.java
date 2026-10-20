@@ -18,6 +18,7 @@ import thek.model.ShrillCry;
 class TrollBehaviorTest {
 
     private static final EnemyMove SUMMON = EnemyMove.summon("Invocation");
+    private static final int TROLL_HP = 70;
 
     private TrollBehavior behavior;
     private Enemy troll;
@@ -25,7 +26,7 @@ class TrollBehaviorTest {
     @BeforeEach
     void setUp() {
         behavior = new TrollBehavior();
-        troll = new Enemy("Troll de Voralf", 80);
+        troll = new Enemy("Troll de Voralf", TROLL_HP);
     }
 
     // Raccourci : le Troll choisit son coup avec un tirage fixé, sans Figlin
@@ -33,9 +34,16 @@ class TrollBehaviorTest {
         return behavior.chooseMove(troll, List.of(), FixedRandom.of(roll));
     }
 
-    // Raccourci : dégâts du premier coup d'un Troll tout neuf, donc sans aucun blocage
+    // Raccourci : dégâts du premier coup d'un Troll tout neuf en phase 1, donc sans blocage
     private int firstDamage(double roll) {
         return new TrollBehavior().chooseMove(troll, List.of(), FixedRandom.of(roll)).value();
+    }
+
+    // Raccourci : dégâts du premier coup en phase 2 juste après l'invocation forcée
+    private int damageAfterForcedSummon(double roll) {
+        TrollBehavior fresh = new TrollBehavior();
+        fresh.chooseMove(troll, List.of(), FixedRandom.of(0.0));
+        return fresh.chooseMove(troll, List.of(), FixedRandom.of(roll)).value();
     }
 
     @Nested
@@ -43,19 +51,19 @@ class TrollBehaviorTest {
     class Phases {
 
         @Test
-        @DisplayName("reste en phase 1 au-dessus de 40 PV")
-        void phaseOneAbove40() {
+        @DisplayName("reste en phase 1 au-dessus de 35 PV")
+        void phaseOneAbove35() {
             assertEquals(TrollPhase.PHASE_1, behavior.getPhase(troll));
 
-            troll.takeDamage(39);
+            troll.takeDamage(34);
 
             assertEquals(TrollPhase.PHASE_1, behavior.getPhase(troll));
         }
 
         @Test
-        @DisplayName("passe en phase 2 à 40 PV ou moins")
-        void phaseTwoAt40() {
-            troll.takeDamage(40);
+        @DisplayName("passe en phase 2 à 35 PV ou moins")
+        void phaseTwoAt35() {
+            troll.takeDamage(35);
 
             assertEquals(TrollPhase.PHASE_2, behavior.getPhase(troll));
         }
@@ -93,12 +101,48 @@ class TrollBehaviorTest {
     }
 
     @Nested
+    @DisplayName("Invocation forcée")
+    class ForcedSummon {
+
+        @BeforeEach
+        void enrage() {
+            troll.takeDamage(35);
+        }
+
+        @Test
+        @DisplayName("invoque au premier tour de phase 2, même si la roue tombe sur une attaque")
+        void summonsOnFirstTurn() {
+            assertEquals(SUMMON, choose(0.0));
+        }
+
+        @Test
+        @DisplayName("ne force l'invocation qu'une seule fois")
+        void onlyOnce() {
+            choose(0.0);
+
+            // 0,0 tombe sur l'Attaque 1 de la roue de phase 2
+            assertEquals(7, choose(0.0).value());
+        }
+
+        @Test
+        @DisplayName("attend une place libre si 2 Figlins sont déjà en vie")
+        void waitsForFreeSlot() {
+            List<Enemy> figlins = List.of(new Enemy("Figlin", 10), new Enemy("Figlin", 10));
+            behavior.chooseMove(troll, figlins, FixedRandom.of(0.0));
+
+            assertEquals(SUMMON, choose(0.0));
+        }
+    }
+
+    @Nested
     @DisplayName("Phase 2")
     class PhaseTwo {
 
         @BeforeEach
-        void enrage() {
-            troll.takeDamage(40);
+        void enrageAndSummon() {
+            troll.takeDamage(35);
+            // On passe l'invocation forcée pour tester la roue normale
+            choose(0.0);
         }
 
         @Test
@@ -106,13 +150,13 @@ class TrollBehaviorTest {
         void enragedDamage() {
             // Attaque 1 [0 ; 0,3[, Attaque 2 [0,3 ; 0,6[, Attaque 3 [0,6 ; 0,8[
             // Invocation [0,8 ; 1[
-            assertEquals(7, firstDamage(0.0));
-            assertEquals(10, firstDamage(0.45));
-            assertEquals(22, firstDamage(0.7));
+            assertEquals(7, damageAfterForcedSummon(0.0));
+            assertEquals(10, damageAfterForcedSummon(0.45));
+            assertEquals(22, damageAfterForcedSummon(0.7));
         }
 
         @Test
-        @DisplayName("peut invoquer un Figlin")
+        @DisplayName("peut encore invoquer un Figlin avec la roue")
         void canSummon() {
             assertEquals(SUMMON, choose(0.9));
         }
@@ -157,13 +201,15 @@ class TrollBehaviorTest {
         @Test
         @DisplayName("garde le blocage de l'Attaque 3 au passage en phase 2")
         void blockKeptWhenChangingPhase() {
-            Enemy freshTroll = new Enemy("Troll de Voralf", 80);
+            Enemy freshTroll = new Enemy("Troll de Voralf", TROLL_HP);
             TrollBehavior freshBehavior = new TrollBehavior();
             freshBehavior.chooseMove(freshTroll, List.of(), FixedRandom.of(0.9));
-            freshTroll.takeDamage(40);
+            freshTroll.takeDamage(35);
+            // 2 Figlins en vie : pas d'invocation forcée, la roue normale tourne
+            List<Enemy> figlins = List.of(new Enemy("Figlin", 10), new Enemy("Figlin", 10));
 
-            // Sans l'Attaque 3 : 0,7 × 80 = 56 tombe sur l'Attaque 2
-            EnemyMove move = freshBehavior.chooseMove(freshTroll, List.of(), FixedRandom.of(0.7));
+            // Sans l'Attaque 3 ni l'Invocation : 0,7 × 60 = 42 tombe sur l'Attaque 2
+            EnemyMove move = freshBehavior.chooseMove(freshTroll, figlins, FixedRandom.of(0.7));
 
             assertEquals(10, move.value());
         }

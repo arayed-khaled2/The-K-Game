@@ -31,23 +31,23 @@ class EnemyFactoryTest {
             assertInstanceOf(DritosBehavior.class, dritos.behavior());
         }
 
-        @Test
-        @DisplayName("crée un Mramen avec 35 PV")
+                @Test
+        @DisplayName("crée un Mramen avec 45 PV")
         void createsMramen() {
             EnemyUnit mramen = EnemyFactory.createMramen();
 
             assertEquals("Mramen", mramen.enemy().getName());
-            assertEquals(35, mramen.enemy().getMaxHp());
+            assertEquals(45, mramen.enemy().getMaxHp());
             assertInstanceOf(MramenBehavior.class, mramen.behavior());
         }
 
         @Test
-        @DisplayName("crée le Troll de Voralf avec 80 PV")
+        @DisplayName("crée le Troll de Voralf avec 70 PV")
         void createsTroll() {
             EnemyUnit troll = EnemyFactory.createTroll();
 
             assertEquals("Troll de Voralf", troll.enemy().getName());
-            assertEquals(80, troll.enemy().getMaxHp());
+            assertEquals(70, troll.enemy().getMaxHp());
             assertInstanceOf(TrollBehavior.class, troll.behavior());
         }
 

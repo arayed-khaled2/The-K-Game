@@ -26,6 +26,7 @@ public class TrollBehavior implements EnemyBehavior {
     private final EnemyWheel<EnemyMove> phaseOneWheel = new EnemyWheel<>();
     private final EnemyWheel<EnemyMove> phaseTwoWheel = new EnemyWheel<>();
     private EnemyMove lastMove;
+    private boolean hasSummoned;
 
     /** Crée le comportement du Troll avec ses deux roues. */
     public TrollBehavior() {
@@ -54,15 +55,22 @@ public class TrollBehavior implements EnemyBehavior {
     @Override
     public EnemyMove chooseMove(Enemy self, List<Enemy> allies, Random random) {
         EnemyMove move;
+        boolean canSummon = countAlive(allies) < MAX_FIGLINS;
         if (getPhase(self) == TrollPhase.PHASE_1) {
             move = phaseOneWheel.spin(random, blockedMoves(ATTACK_2, ATTACK_3));
+        } else if (!hasSummoned && canSummon) {
+            // Début de la phase 2 : il invoque forcément son premier Figlin
+            move = SUMMON;
         } else {
             Set<EnemyMove> blocked = blockedMoves(ENRAGED_ATTACK_2, ENRAGED_ATTACK_3);
             // Plus d'Invocation tant que 2 Figlins sont en vie
-            if (countAlive(allies) >= MAX_FIGLINS) {
+            if (!canSummon) {
                 blocked.add(SUMMON);
             }
             move = phaseTwoWheel.spin(random, blocked);
+        }
+        if (move.equals(SUMMON)) {
+            hasSummoned = true;
         }
         lastMove = move;
         return move;
