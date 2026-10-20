@@ -1,75 +1,112 @@
 package thek.model;
 
-/**
- * Héros jouable : ajoute les PC (points de compétence).
- * Les PC ne se rechargent pas en combat, seulement par potion ou après le combat.
- */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Héros jouable : ajoute les PC et les compétences. */
 public abstract class Hero extends Combatant {
 
     private final int maxPc;
     private int pc;
+    private final List<Skill> skills = new ArrayList<>();
 
     /**
      * Crée un héros avec tous ses PV et PC.
-     *
-     * @param name  nom affiché
-     * @param maxHp PV maximum, strictement positifs
-     * @param maxPc PC maximum, strictement positifs
+     * @param name nom
+     * @param maxHp PV maximum
+     * @param maxPc PC maximum
      */
     protected Hero(String name, int maxHp, int maxPc) {
         super(name, maxHp);
         if (maxPc <= 0) {
-            throw new IllegalArgumentException("maxPc must be positive: " + maxPc);
+            throw new IllegalArgumentException("Les PC maximum doivent être positifs : " + maxPc);
         }
         this.maxPc = maxPc;
         this.pc = maxPc;
     }
 
     /**
-     * Indique si le héros a assez de PC pour un coût donné.
-     *
-     * @param cost coût en PC, positif ou nul
-     * @return {@code true} si les PC actuels couvrent le coût
+     * Ajoute une compétence.
+     * @param skill compétence
+     */
+    protected final void addSkill(Skill skill) {
+        skills.add(skill);
+    }
+
+    /** {@return les compétences, en lecture seule} */
+    public List<Skill> getSkills() {
+        return List.copyOf(skills);
+    }
+
+    /**
+     * Cherche une compétence par son nom.
+     * @param name nom
+     * @return la compétence
+     * @throws IllegalArgumentException si elle n'existe pas
+     */
+    public Skill getSkill(String name) {
+        for (Skill skill : skills) {
+            if (skill.getName().equals(name)) {
+                return skill;
+            }
+        }
+        throw new IllegalArgumentException(getName() + " n'a pas la compétence " + name);
+    }
+
+    /**
+     * Vérifie que le héros a assez de PC.
+     * @param cost coût
+     * @return true si les PC suffisent
      */
     public boolean canAfford(int cost) {
-        requireNonNegative(cost, "cost");
+        requireNonNegative(cost, "le coût");
         return pc >= cost;
     }
 
     /**
-     * Dépense des PC. L'appelant vérifie {@link #canAfford(int)} avant.
-     *
-     * @param cost coût en PC, positif ou nul
+     * Dépense des PC.
+     * @param cost coût
      * @throws IllegalStateException si les PC sont insuffisants
      */
     public void spendPc(int cost) {
         if (!canAfford(cost)) {
-            throw new IllegalStateException(getName() + " lacks PC: " + pc + " < " + cost);
+            throw new IllegalStateException(getName() + " : PC insuffisants " + pc + " < " + cost);
         }
-        pc -= cost;
+        pc = pc - cost;
     }
 
     /**
-     * Rend des PC sans dépasser le maximum. Sans effet sur un K.O.
-     *
-     * @param amount PC à rendre, positifs ou nuls
+     * Rend des PC, sans dépasser le maximum.
+     * @param amount PC à rendre
      * @return les PC réellement rendus
      */
     public int restorePc(int amount) {
-        requireNonNegative(amount, "amount");
+        requireNonNegative(amount, "les PC");
         if (!isAlive()) {
             return 0;
         }
         int gained = Math.min(amount, maxPc - pc);
-        pc += gained;
+        pc = pc + gained;
         return gained;
     }
 
-    /** Remet PV, PC et bouclier à neuf (après chaque combat). */
+    /** Fin de tour : effets, bouclier et recharges. */
+    @Override
+    public void endTurn() {
+        super.endTurn();
+        for (Skill skill : skills) {
+            skill.endTurn();
+        }
+    }
+
+    /** Remet tout à neuf après un combat. */
     @Override
     public void restoreFully() {
         super.restoreFully();
         pc = maxPc;
+        for (Skill skill : skills) {
+            skill.reset();
+        }
     }
 
     /** {@return les PC actuels} */
