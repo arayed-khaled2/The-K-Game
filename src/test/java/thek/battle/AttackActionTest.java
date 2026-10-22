@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Random;
@@ -62,9 +63,13 @@ class AttackActionTest {
     @Test
     @DisplayName("est annulée si la cible est déjà morte")
     void cancelledWhenTargetIsDead() {
-        dritos.takeDamage(20);
-        AttackAction.basic(chef, dritos).execute(battle);
+        AttackAction attack = AttackAction.basic(chef, dritos);
+        assertFalse(attack.isCancelled());
 
+        dritos.takeDamage(20);
+        attack.execute(battle);
+
+        assertTrue(attack.isCancelled());
         assertEquals(0, dritos.getHp());
     }
 

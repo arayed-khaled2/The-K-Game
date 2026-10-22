@@ -51,9 +51,14 @@ public class AttackAction implements Action {
     }
 
     @Override
+    public boolean isCancelled() {
+        // Une attaque sur une cible déjà morte est annulée
+        return !target.isAlive();
+    }
+
+    @Override
     public void execute(Battle battle) {
-        // Si la cible est déjà morte, l'attaque est annulée
-        if (!target.isAlive()) {
+        if (isCancelled()) {
             return;
         }
         // Les effets de l'attaquant (Cri strident) modifient les dégâts

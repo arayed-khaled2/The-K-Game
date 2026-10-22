@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Random;
@@ -53,10 +54,24 @@ class EnemyActionTest {
     @Test
     @DisplayName("une attaque sur un héros mort est annulée")
     void cancelledWhenTargetIsDead() {
-        chef.takeDamage(20);
-        new EnemyAction(troll, EnemyMove.attack("Attaque 1", 5), chef).execute(battle);
+        EnemyAction attack = new EnemyAction(troll, EnemyMove.attack("Attaque 1", 5), chef);
+        assertFalse(attack.isCancelled());
 
+        chef.takeDamage(20);
+        attack.execute(battle);
+
+        assertTrue(attack.isCancelled());
         assertEquals(0, chef.getHp());
+    }
+
+    @Test
+    @DisplayName("un soin ou une invocation n'est jamais annulé")
+    void healAndSummonNeverCancelled() {
+        EnemyAction heal = new EnemyAction(troll, EnemyMove.healSelf("Soin", 3), null);
+        EnemyAction summon = new EnemyAction(troll, EnemyMove.summon("Invocation"), null);
+
+        assertFalse(heal.isCancelled());
+        assertFalse(summon.isCancelled());
     }
 
     @Test

@@ -43,15 +43,19 @@ public class EnemyAction implements Action {
     }
 
     @Override
+    public boolean isCancelled() {
+        // Une attaque sur un héros déjà mort est annulée
+        return move.type() == MoveType.ATTACK && !target.isAlive();
+    }
+
+    @Override
     public void execute(Battle battle) {
+        if (isCancelled()) {
+            return;
+        }
         Enemy enemy = unit.enemy();
         switch (move.type()) {
-            case ATTACK -> {
-                // Si le héros visé est déjà mort, l'attaque est annulée
-                if (target.isAlive()) {
-                    target.takeDamage(enemy.modifyOutgoingDamage(move.value()));
-                }
-            }
+            case ATTACK -> target.takeDamage(enemy.modifyOutgoingDamage(move.value()));
             case HEAL_SELF -> enemy.heal(move.value());
             case SUMMON -> battle.summonFiglin();
         }
