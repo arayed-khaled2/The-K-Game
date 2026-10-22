@@ -75,7 +75,7 @@ class DragonTest {
     class AllTargets {
 
         @Test
-        @DisplayName("Cri strident coûte 3 PC et réduit de 3 les dégâts ennemis")
+        @DisplayName("Cri strident coûte 3 PC et réduit de 3 les dégâts ennemis pendant deux tours")
         void cryWeakensEnemies() {
             dragon.getSkill("Cri strident").use(dragon, enemies, 1);
 
@@ -83,7 +83,7 @@ class DragonTest {
             assertEquals(2, mramen.modifyOutgoingDamage(5));
             assertEquals(2, dritos.modifyOutgoingDamage(5));
             mramen.endTurn();
-            assertEquals(5, mramen.modifyOutgoingDamage(5));
+            assertEquals(2, mramen.modifyOutgoingDamage(5));
         }
 
         @Test

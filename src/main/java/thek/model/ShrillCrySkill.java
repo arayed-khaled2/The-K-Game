@@ -2,7 +2,7 @@ package thek.model;
 
 import java.util.List;
 
-/** Cri strident : -3 aux dégâts des ennemis pendant un tour. */
+/** Cri strident : -3 aux dégâts des ennemis pendant deux tours. */
 public class ShrillCrySkill extends Skill {
 
     /** Crée la compétence. */
@@ -13,7 +13,7 @@ public class ShrillCrySkill extends Skill {
     @Override
     protected void apply(Hero user, List<Combatant> targets) {
         for (Combatant enemy : targets) {
-            enemy.addEffect(new ShrillCry(3, 1));
+            enemy.addEffect(new ShrillCry(3, 2));
         }
     }
 }

@@ -2,7 +2,7 @@ package thek.model;
 
 import java.util.List;
 
-/** Cascade de sauce : +2 PV à l'équipe en fin de tour pendant 2 tours. */
+/** Cascade de sauce : +3 PV à l'équipe en fin de tour pendant 2 tours. */
 public class SauceCascadeSkill extends Skill {
 
     /** Crée la compétence. */
@@ -23,7 +23,7 @@ public class SauceCascadeSkill extends Skill {
     @Override
     protected void apply(Hero user, List<Combatant> targets) {
         for (Combatant ally : targets) {
-            ally.addEffect(new SauceCascade(2, 2));
+            ally.addEffect(new SauceCascade(3, 2));
         }
     }
 }

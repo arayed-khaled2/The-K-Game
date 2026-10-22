@@ -39,18 +39,18 @@ class ChefTest {
     class Cascade {
 
         @Test
-        @DisplayName("coûte 3 PC et soigne l'équipe de 2 PV en fin de tour pendant 2 tours")
+        @DisplayName("coûte 4 PC et soigne l'équipe de 3 PV en fin de tour pendant 2 tours")
         void healsTeam() {
             dragon.takeDamage(10);
             chef.getSkill("Cascade de sauce").use(chef, team, 1);
 
-            assertEquals(17, chef.getPc());
+            assertEquals(16, chef.getPc());
             dragon.endTurn();
-            assertEquals(12, dragon.getHp());
+            assertEquals(13, dragon.getHp());
             dragon.endTurn();
-            assertEquals(14, dragon.getHp());
+            assertEquals(16, dragon.getHp());
             dragon.endTurn();
-            assertEquals(14, dragon.getHp());
+            assertEquals(16, dragon.getHp());
         }
 
         @Test
