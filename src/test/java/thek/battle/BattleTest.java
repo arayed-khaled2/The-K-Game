@@ -229,6 +229,34 @@ class BattleTest {
         }
 
         @Test
+        @DisplayName("une action annulée n'est pas annoncée aux listeners")
+        void cancelledActionNotAnnounced() {
+            Hero chef = TestTools.hero("Chef", 20);
+            Hero dragon = TestTools.hero("Dragon", 20);
+            EnemyUnit dritos = TestTools.enemy("Dritos", 3, EnemyMove.attack("Laser", 5));
+            Battle battle = new Battle(List.of(chef, dragon), List.of(dritos),
+                    TestTools.fixedRandom(BLUE));
+            List<Action> executed = new ArrayList<>();
+
+            battle.addListener(new BattleListener() {
+                @Override
+                public void onActionExecuted(Action action) {
+                    executed.add(action);
+                }
+
+                @Override
+                public void onBattleEnded(boolean victory) {
+                }
+            });
+            // Le Chef tue le Dritos : l'attaque du Dragon n'a plus de cible
+            Action chefAttack = AttackAction.basic(chef, dritos.enemy());
+            Action dragonAttack = AttackAction.basic(dragon, dritos.enemy());
+            battle.playTurn(List.of(chefAttack, dragonAttack));
+
+            assertEquals(List.of(chefAttack), executed);
+        }
+
+        @Test
         @DisplayName("refuse de jouer un tour quand le combat est fini")
         void noTurnAfterTheEnd() {
             Hero chef = TestTools.hero("Chef", 20);

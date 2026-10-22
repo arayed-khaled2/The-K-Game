@@ -209,6 +209,10 @@ public class Battle {
             if (!action.getActor().canAct()) {
                 continue;
             }
+            // Une action dont la cible est morte est annulée, et personne n'est prévenu
+            if (action.isCancelled()) {
+                continue;
+            }
             action.execute(this);
             for (BattleListener listener : listeners) {
                 listener.onActionExecuted(action);

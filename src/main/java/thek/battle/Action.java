@@ -11,6 +11,11 @@ public interface Action {
     /** {@return true si l'action passe avant le lancer de pièce} */
     boolean isPriority();
 
+    /** {@return true si l'action n'a plus de sens, par exemple si sa cible est morte} */
+    default boolean isCancelled() {
+        return false;
+    }
+
     /**
      * Exécute l'action.
      * @param battle le combat en cours
