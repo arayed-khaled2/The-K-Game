@@ -4,7 +4,7 @@ package thek.model;
 public final class FlamePrison extends StatusEffect {
 
     /**
-     * CrÃ©e l'effet.
+     * Crée l'effet.
      * @param duration nombre de fins de tour, strictement positif
      */
     public FlamePrison(int duration) {
