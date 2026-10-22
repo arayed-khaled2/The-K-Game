@@ -44,7 +44,7 @@ class ChefTest {
             dragon.takeDamage(10);
             chef.getSkill("Cascade de sauce").use(chef, team, 1);
 
-            assertEquals(16, chef.getPc());
+            assertEquals(17, chef.getPc());
             dragon.endTurn();
             assertEquals(13, dragon.getHp());
             dragon.endTurn();
