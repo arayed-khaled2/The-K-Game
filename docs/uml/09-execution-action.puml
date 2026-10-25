@@ -5,8 +5,14 @@ if (Acteur K.O. ou en Prison de flammes ? (canAct)) then (oui)
   stop
 else (non)
 endif
-if (Cible déjà K.O. ? (sauf Réanimation céleste)) then (oui)
-  :Action annulée;
+if (Action devenue impossible ? (isCancelled)) then (oui)
+  note right
+    Cible déjà K.O. (sauf Réanimation céleste),
+    plus assez de PC, compétence en recharge,
+    ou Prison de flammes sur le Troll en phase 2
+  end note
+  :Action annulée, rien n'est dépensé
+  et la view ne l'affiche pas;
   stop
 else (non)
 endif
@@ -33,5 +39,7 @@ else (non)
   :Soin plafonné aux PV max, bouclier
   (le plus fort est gardé) ou autre effet;
 endif
+:Battle prévient les listeners
+(onActionExecuted);
 stop
 @enduml
