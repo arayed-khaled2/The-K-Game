@@ -1,0 +1,75 @@
+/* Le style de tout le jeu, chargé une seule fois par TheKApp. */
+
+/* La police pixel « Press Start 2P » (licence SIL OFL : fonts/OFL.txt) */
+@font-face {
+    font-family: "Press Start 2P";
+    src: url("fonts/PressStart2P-Regular.ttf");
+}
+
+/* Tout le texte du jeu utilise la police pixel */
+.root {
+    -fx-font-family: "Press Start 2P";
+}
+
+/* Tous les boutons (menu de combat, Continuer, écran de fin ; le menu principal a ses
+   boutons dessinés) : contour noir #000000, bande marron foncé #3B2410 en haut (4 px) et en
+   bas (6 px, plus épaisse pour le relief), trait clair #FFF3C4, fond jaune #FFE066,
+   texte marron foncé #3B2410. Les couches sont des aplats : pas de dégradé.
+   On répète le fond pour :focused et :armed, sinon JavaFX remet son dégradé. */
+.button,
+.button:focused,
+.button:armed {
+    -fx-background-color: #000000, #3B2410, #FFF3C4, #FFE066;
+    -fx-background-insets: 0, 2, 6 2 8 2, 8 2 8 2;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 10 8 10 8;
+    -fx-text-fill: #3B2410;
+    -fx-font-family: "Press Start 2P";
+    -fx-font-size: 16px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: null;
+}
+
+/* Survol : jaune orangé #F5B83D, trait clair #FFE066 */
+.button:hover {
+    -fx-background-color: #000000, #3B2410, #FFE066, #F5B83D;
+}
+
+/* Bouton grisé : à moitié transparent */
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* Le nom du héros en haut du menu de combat */
+.menu-title {
+    -fx-background-color: #1C1824;
+    -fx-text-fill: #FFE066;
+    -fx-font-size: 16px;
+    -fx-padding: 0 8px;
+}
+
+/* Les grands titres : VICTOIRE, GAME OVER */
+.big-title {
+    -fx-font-size: 48px;
+}
+
+.victory-color {
+    -fx-text-fill: #FFE066;
+}
+
+.defeat-color {
+    -fx-text-fill: #E04040;
+}
+
+/* Le texte sous « VICTOIRE ! » */
+.subtitle {
+    -fx-font-size: 24px;
+    -fx-text-fill: white;
+}
+
+/* L'écran « VICTOIRE ! » entre deux combats : un rectangle noir semi-transparent */
+.victory-screen {
+    -fx-background-color: rgba(0, 0, 0, 0.6);
+}
