@@ -21,7 +21,6 @@ import thek.ai.EnemyUnit;
 import thek.battle.Action;
 import thek.battle.AttackAction;
 import thek.battle.Battle;
-import thek.level.MapNode;
 import thek.level.WorldMap;
 import thek.model.Chef;
 import thek.model.Dragon;
