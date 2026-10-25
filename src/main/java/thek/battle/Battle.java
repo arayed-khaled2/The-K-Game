@@ -10,7 +10,6 @@ import thek.ai.EnemyMove;
 import thek.ai.EnemyUnit;
 import thek.ai.MoveType;
 import thek.ai.TrollBehavior;
-import thek.ai.TrollPhase;
 import thek.model.Enemy;
 import thek.model.Hero;
 
@@ -103,7 +102,7 @@ public class Battle {
     public boolean canBeImprisoned(Enemy enemy) {
         for (EnemyUnit unit : enemies) {
             if (unit.enemy() == enemy && unit.behavior() instanceof TrollBehavior troll) {
-                return troll.getPhase(enemy) == TrollPhase.PHASE_1;
+                return troll.getPhase(enemy).canBeImprisoned();
             }
         }
         return true;

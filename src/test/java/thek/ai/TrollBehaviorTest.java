@@ -1,7 +1,11 @@
 package thek.ai;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Random;
@@ -53,11 +57,11 @@ class TrollBehaviorTest {
         @Test
         @DisplayName("reste en phase 1 au-dessus de 35 PV")
         void phaseOneAbove35() {
-            assertEquals(TrollPhase.PHASE_1, behavior.getPhase(troll));
+            assertInstanceOf(PhaseOne.class, behavior.getPhase(troll));
 
             troll.takeDamage(34);
 
-            assertEquals(TrollPhase.PHASE_1, behavior.getPhase(troll));
+            assertInstanceOf(PhaseOne.class, behavior.getPhase(troll));
         }
 
         @Test
@@ -65,13 +69,13 @@ class TrollBehaviorTest {
         void phaseTwoAt35() {
             troll.takeDamage(35);
 
-            assertEquals(TrollPhase.PHASE_2, behavior.getPhase(troll));
+            assertInstanceOf(PhaseTwo.class, behavior.getPhase(troll));
         }
     }
 
     @Nested
     @DisplayName("Phase 1")
-    class PhaseOne {
+    class FirstPhase {
 
         @Test
         @DisplayName("attaque à 5, 7 ou 15 selon la roue 50 / 25 / 25")
@@ -136,7 +140,7 @@ class TrollBehaviorTest {
 
     @Nested
     @DisplayName("Phase 2")
-    class PhaseTwo {
+    class SecondPhase {
 
         @BeforeEach
         void enrageAndSummon() {
@@ -212,6 +216,47 @@ class TrollBehaviorTest {
             EnemyMove move = freshBehavior.chooseMove(freshTroll, figlins, FixedRandom.of(0.7));
 
             assertEquals(10, move.value());
+        }
+    }
+
+    @Nested
+    @DisplayName("Pattern State")
+    class StatePattern {
+
+        @Test
+        @DisplayName("la phase 1 accepte la Prison, la phase 2 la refuse")
+        void prisonDependsOnPhase() {
+            assertTrue(behavior.getPhase(troll).canBeImprisoned());
+
+            troll.takeDamage(35);
+
+            assertFalse(behavior.getPhase(troll).canBeImprisoned());
+        }
+
+        @Test
+        @DisplayName("passe en phase 2 une seule fois et ne revient jamais en phase 1")
+        void phaseTwoOnlyOnce() {
+            troll.takeDamage(35);
+            TrollPhase phaseTwo = behavior.getPhase(troll);
+
+            // Même soigné au-dessus de 35 PV, il garde le même objet PhaseTwo
+            troll.heal(35);
+
+            assertSame(phaseTwo, behavior.getPhase(troll));
+            assertSame(phaseTwo, behavior.getPhase(troll));
+        }
+
+        @Test
+        @DisplayName("l'invocation forcée n'arrive qu'une fois, même si on rappelle getPhase")
+        void forcedSummonOnlyOnce() {
+            troll.takeDamage(35);
+            assertEquals(SUMMON, choose(0.0));
+
+            behavior.getPhase(troll);
+            behavior.getPhase(troll);
+
+            // 0,0 tombe sur l'Attaque 1 de la roue de phase 2, pas sur l'Invocation
+            assertEquals(7, choose(0.0).value());
         }
     }
 }
