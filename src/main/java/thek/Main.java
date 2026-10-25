@@ -1,23 +1,20 @@
 package thek;
 
 import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
+import thek.view.TheKApp;
 
-public class Main extends Application {
+/** Point d'entrée du jeu : lance la fenêtre JavaFX. */
+public final class Main {
 
-    @Override
-    public void start(Stage stage) {
-        Label title = new Label("The K");
-        Scene scene = new Scene(new StackPane(title), 960, 540);
-        stage.setTitle("The K");
-        stage.setScene(scene);
-        stage.show();
+    // Classe de lancement : on ne crée pas d'objet Main
+    private Main() {
     }
 
+    /**
+     * Lance le jeu.
+     * @param args les arguments de la ligne de commande (non utilisés)
+     */
     public static void main(String[] args) {
-        launch(args);
+        Application.launch(TheKApp.class, args);
     }
 }
