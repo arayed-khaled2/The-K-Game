@@ -1,0 +1,83 @@
+@startuml 01-etat-du-jeu-et-carte
+title État du jeu et carte (machine à états, Observer)
+hide empty members
+
+package thek.core {
+  class GameState {
+    - screen : GameScreen
+    - heroes : List<Hero>
+    - battle : Battle
+    - currentNode : MapNode
+    + startNewGame()
+    + startBattle(nodeId : int)
+    + playTurn(actions : List<Action>) : Side
+    + retry()
+    + backToMenu()
+    + addListener(listener : GameListener)
+  }
+  enum GameScreen {
+    MENU
+    MAP
+    BATTLE
+    VICTORY
+    GAME_OVER
+  }
+  interface GameListener <<Observer>> {
+    + onScreenChanged(screen : GameScreen)
+  }
+}
+
+package thek.level {
+  class WorldMap {
+    + reset()
+    + getNode(id : int) : MapNode
+    + getAvailableNodes() : List<MapNode>
+    + complete(id : int)
+    + isFinished() : boolean
+  }
+  class MapNode {
+    - id : int
+    - name : String
+    - boss : boolean
+    + isAvailable() : boolean
+    + createEnemies() : List<EnemyUnit>
+  }
+  enum NodeState {
+    LOCKED
+    AVAILABLE
+    COMPLETED
+  }
+}
+
+class Battle
+class Hero
+class EnemyFactory <<Factory>>
+class TheKApp
+
+GameState --> GameScreen : écran en cours
+GameState --> GameListener : prévient
+GameState --> WorldMap : 1
+GameState --> "0..1" Battle : combat en cours
+GameState --> "3" Hero : équipe
+WorldMap *-- "3" MapNode
+MapNode --> NodeState
+MapNode ..> EnemyFactory : createEncounter(id)
+GameListener <|.. TheKApp
+
+note right of GameScreen
+  **Machine à états** : chaque méthode de
+  GameState vérifie l'écran en cours
+  (requireScreen) puis en change (changeScreen).
+end note
+
+note bottom of GameListener
+  **Observer** : TheKApp (la view) est prévenue
+  à chaque changement d'écran ; core ne
+  connaît pas JavaFX.
+end note
+
+note bottom of NodeState
+  Une victoire termine le nœud
+  et débloque le suivant.
+end note
+@enduml

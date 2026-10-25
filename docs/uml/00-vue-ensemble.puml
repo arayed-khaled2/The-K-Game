@@ -1,18 +1,35 @@
 @startuml 00-vue-ensemble
 title Vue d'ensemble des packages
 
-package core
-package level
-package battle
-package ai
-package model
-package view
+package "thek (Main)" as main {
+}
+package "thek.view" as view {
+}
+package "thek.core" as core {
+}
+package "thek.level" as level {
+}
+package "thek.battle" as battle {
+}
+package "thek.ai" as ai {
+}
+package "thek.model" as model {
+}
 
-core ..> level : affiche la carte
+main ..> view : lance la fenêtre
+view ..> core : écoute l'écran en cours\net transmet les choix du joueur
+view ..> battle : rejoue les actions du tour
+core ..> level : fait avancer la carte
 core ..> battle : lance les combats
-battle ..> ai : demande aux ennemis\nleur coup
-battle ..> model : modifie PV et effets
+core ..> model : crée l'équipe
+level ..> ai : crée les ennemis d'un nœud
+battle ..> ai : demande aux ennemis leur coup
+battle ..> model : modifie PV, PC et effets
 ai ..> model : lit les PV
-level ..> ai : crée les ennemis
-view ..> battle : affiche le combat
+
+note right of model
+  Seul **view** utilise JavaFX.
+  Tous les autres packages se testent
+  sans ouvrir de fenêtre.
+end note
 @enduml

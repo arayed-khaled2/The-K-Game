@@ -1,70 +1,77 @@
 @startuml 02-combat
-title Combat (patterns Command, Observer, Template Method)
+title Combat (patterns Command et Observer)
 hide empty members
 
-class Battle <<prévu>>
+package thek.battle {
+  class Battle {
+    + playTurn(heroActions : List<Action>) : Side
+    + summonFiglin()
+    + canBeImprisoned(enemy : Enemy) : boolean
+    + isPotionAvailable(potion : Potion) : boolean
+    + isVictory() : boolean
+    + isDefeat() : boolean
+    + addListener(listener : BattleListener)
+  }
 
-interface Action <<Command>> <<prévu>> {
-  + execute()
+  interface Action <<Command>> {
+    + getActor() : Combatant
+    + isPriority() : boolean
+    + isCancelled() : boolean
+    + execute(battle : Battle)
+  }
+  class AttackAction
+  class SkillAction
+  class ItemAction
+  class EnemyAction
+
+  interface BattleListener <<Observer>> {
+    + onActionExecuted(action : Action)
+    + onBattleEnded(victory : boolean)
+  }
+
+  enum Potion {
+    HEAL
+    PC
+  }
+  enum Side {
+    RED
+    BLUE
+  }
 }
-class AttackAction <<prévu>>
-class SkillAction <<prévu>>
-class ItemAction <<prévu>>
-class EnemyAction <<prévu>>
 
-interface BattleListener <<Observer>> <<prévu>> {
-  + onBattleEnded()
-}
-class HudView <<prévu>>
+class Combatant
+class Hero
+class Skill
+class EnemyUnit
+class EnemyMove
+class TurnReplay
 
-abstract class Combatant
-abstract class Hero
-class Enemy
-class Chef <<prévu>>
-class MadSorcerer <<prévu>>
-class Dragon <<prévu>>
-
-abstract class StatusEffect <<Template Method>> {
-  + endTurn()
-  # onTurnEnd()
-}
-class FlamePrison
-class SauceCascade
-class ShrillCry
-
-Battle --> Action : exécute
+Battle --> "3" Hero : héros
+Battle --> "1..*" EnemyUnit : ennemis
+Battle ..> Action : exécute
 Battle --> BattleListener : prévient
-Battle --> Combatant : fait combattre
+Battle ..> Side : tire la pièce
 
 Action <|.. AttackAction
 Action <|.. SkillAction
 Action <|.. ItemAction
 Action <|.. EnemyAction
-BattleListener <|.. HudView
+BattleListener <|.. TurnReplay
 
-Combatant <|-- Hero
-Combatant <|-- Enemy
-Hero <|-- Chef
-Hero <|-- MadSorcerer
-Hero <|-- Dragon
-
-Combatant --> StatusEffect : effets
-StatusEffect <|-- FlamePrison
-StatusEffect <|-- SauceCascade
-StatusEffect <|-- ShrillCry
+SkillAction --> Skill
+ItemAction --> Potion
+EnemyAction --> EnemyMove
+AttackAction --> Combatant : cible
 
 note bottom of Action
-  **Command** : chaque choix
-  devient un objet exécuté plus tard.
+  **Command** : le choix du joueur devient un objet
+  créé pendant le choix, puis exécuté plus tard
+  par Battle (prioritaires, puis la pièce).
+  isCancelled() : si la cible est morte, on saute.
 end note
 
 note bottom of BattleListener
-  **Observer** : le HUD est prévenu
-  quand quelque chose change.
-end note
-
-note bottom of StatusEffect
-  **Template Method** : endTurn() est fixe,
-  chaque effet change onTurnEnd().
+  **Observer** : Battle prévient la view (TurnReplay)
+  de chaque action jouée, sans connaître JavaFX.
 end note
 @enduml
