@@ -1,27 +1,44 @@
 @startuml 08-ia-troll
+title IA du Troll de Voralf (pattern State)
 start
-if (PV <= 40 (moitié des PV max) ?) then (non)
-  :Phase 1, sensible à la Prison de flammes.
+:TrollBehavior.getPhase();
+if (PV <= 35 (moitié des PV max)\net phase actuelle = PhaseOne ?) then (oui)
+  :Remplacer PhaseOne par PhaseTwo
+  (une seule fois, jamais de retour);
+else (non)
+endif
+:Déléguer le choix à la phase en cours
+(phase.chooseMove);
+if (Phase en cours ?) then (PhaseOne)
+  :Sensible à la Prison de flammes.
   Roue : Attaque 1 (5) 50 %, Attaque 2 (7) 25 %,
   Attaque 3 (15) 25 %;
   if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
     :Retirer cette attaque de la roue;
   endif
-else (oui)
-  :Phase 2, immunisé à la Prison de flammes.
-  Roue : Attaque 1 (7) 30 %, Attaque 2 (10) 30 %,
-  Attaque 3 (22) 20 %, Invocation 20 %;
-  if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
-    :Retirer cette attaque de la roue
-    (même si c'était en phase 1);
-  endif
-  if (2 Figlins déjà en vie ?) then (oui)
-    :Retirer l'Invocation de la roue;
+  :Tourner la roue
+  (probabilités recalculées);
+else (PhaseTwo)
+  :Immunisé à la Prison de flammes.;
+  if (Invocation forcée pas encore faite\net moins de 2 Figlins en vie ?) then (oui)
+    :Coup choisi = Invocation
+    (sans tourner la roue);
+  else (non)
+    :Roue : Attaque 1 (7) 30 %, Attaque 2 (10) 30 %,
+    Attaque 3 (22) 20 %, Invocation 20 %;
+    if (Attaque 2 ou 3 utilisée au tour précédent ?) then (oui)
+      :Retirer cette attaque de la roue
+      (même si c'était en phase 1);
+    endif
+    if (2 Figlins déjà en vie ?) then (oui)
+      :Retirer l'Invocation de la roue;
+    endif
+    :Tourner la roue
+    (probabilités recalculées);
   endif
 endif
-:Tourner la roue
-(probabilités recalculées);
-:Retenir le coup pour le prochain tour;
+:TrollBehavior retient le coup
+pour le prochain tour;
 if (Coup choisi = Invocation ?) then (oui)
   :Le combat crée un Figlin
   (EnemyFactory.createFiglin);

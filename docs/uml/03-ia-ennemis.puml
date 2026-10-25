@@ -3,38 +3,64 @@ title IA des ennemis (patterns Strategy, Factory, State)
 hide empty members
 
 interface EnemyBehavior <<Strategy>> {
-  + chooseMove() : EnemyMove
+  + chooseMove(self, allies, random) : EnemyMove
 }
 class DritosBehavior
 class MramenBehavior
-class TrollBehavior
 class FiglinBehavior
-
-class EnemyWheel {
-  + spin()
+class TrollBehavior {
+  - phase : TrollPhase
+  - lastMove : EnemyMove
+  + getPhase(self : Enemy) : TrollPhase
 }
 
-enum TrollPhase <<State>> {
-  PHASE_1
-  PHASE_2
+interface TrollPhase <<State>> {
+  + chooseMove(lastMove, aliveFiglins, random) : EnemyMove
+  + canBeImprisoned() : boolean
+}
+class PhaseOne {
+  + canBeImprisoned() : true
+}
+class PhaseTwo {
+  - hasSummoned : boolean
+  + canBeImprisoned() : false
+}
+
+class "EnemyWheel<T>" as EnemyWheel {
+  + add(option : T, weight : double)
+  + spin(random, excluded) : T
+}
+class EnemyMove <<record>> {
+  name : String
+  type : MoveType
+  value : int
 }
 
 class EnemyFactory <<Factory>> {
-  + createEncounter(nœud)
+  + {static} createEncounter(node : int) : List<EnemyUnit>
+  + {static} createFiglin() : EnemyUnit
 }
-class EnemyUnit
+class EnemyUnit <<record>> {
+  enemy : Enemy
+  behavior : EnemyBehavior
+}
 
 EnemyBehavior <|.. DritosBehavior
 EnemyBehavior <|.. MramenBehavior
 EnemyBehavior <|.. TrollBehavior
 EnemyBehavior <|.. FiglinBehavior
 
+TrollBehavior --> TrollPhase : phase en cours
+TrollPhase <|.. PhaseOne
+TrollPhase <|.. PhaseTwo
+
 DritosBehavior --> EnemyWheel
 MramenBehavior --> EnemyWheel
-TrollBehavior --> EnemyWheel
-TrollBehavior --> TrollPhase
+PhaseOne --> EnemyWheel
+PhaseTwo --> EnemyWheel
+EnemyBehavior ..> EnemyMove : choisit
 
-EnemyFactory --> EnemyUnit : crée
+EnemyFactory ..> EnemyUnit : crée
 EnemyUnit --> EnemyBehavior : cerveau
 
 note left of EnemyBehavior
@@ -44,11 +70,12 @@ end note
 
 note right of EnemyFactory
   **Factory** : crée les ennemis
-  prêts à combattre.
+  de chaque nœud et les Figlins.
 end note
 
 note bottom of TrollPhase
-  **State** : la phase choisit
-  la roue du Troll.
+  **State** : TrollBehavior délègue le choix
+  à la phase en cours. Sous 35 PV, il remplace
+  PhaseOne par PhaseTwo, une seule fois.
 end note
-@endumlza
+@enduml
