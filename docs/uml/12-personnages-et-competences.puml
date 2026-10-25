@@ -1,0 +1,116 @@
+@startuml 12-personnages-et-competences
+title Personnages, compétences et effets (héritage, Template Method)
+hide empty members
+
+abstract class Combatant {
+  - hp : int
+  - shield : int
+  + takeDamage(amount : int) : int
+  + heal(amount : int) : int
+  + applyShield(value : int)
+  + addEffect(effect : StatusEffect)
+  + canAct() : boolean
+  + endTurn()
+  + restoreFully()
+}
+abstract class Hero {
+  - pc : int
+  + getSkills() : List<Skill>
+  + spendPc(cost : int)
+}
+class Enemy
+
+class Chef
+class MadSorcerer
+class Dragon
+
+abstract class Skill <<Template Method>> {
+  - cost : int
+  - cooldown : int
+  - priority : boolean
+  + canUse(user, targets, turn) : boolean
+  + use(user, targets, turn)
+  # {abstract} apply(user, targets)
+}
+enum TargetType {
+  ALLY
+  FALLEN_ALLY
+  ENEMY
+  ALL_ALLIES
+  ALL_ENEMIES
+}
+
+class SauceCascadeSkill
+class BurghealSkill
+class CelestialReviveSkill
+class BurningFlameSkill
+class FlameWallSkill
+class FlamePrisonSkill
+class SuperAttackSkill
+class ShrillCrySkill
+class SonicboomSkill
+class MegaphoneSkill
+
+abstract class StatusEffect <<Template Method>> {
+  + endTurn(holder : Combatant)
+  # onTurnEnd(holder : Combatant)
+  + modifyOutgoingDamage(damage : int) : int
+  + preventsAction() : boolean
+}
+class SauceCascade
+class ShrillCry
+class FlamePrison
+
+Combatant <|-- Hero
+Combatant <|-- Enemy
+Hero <|-- Chef
+Hero <|-- MadSorcerer
+Hero <|-- Dragon
+
+Hero *-- "3..4" Skill
+Skill --> TargetType
+
+Skill <|-- SauceCascadeSkill
+Skill <|-- BurghealSkill
+Skill <|-- CelestialReviveSkill
+Skill <|-- BurningFlameSkill
+Skill <|-- FlameWallSkill
+Skill <|-- FlamePrisonSkill
+Skill <|-- SuperAttackSkill
+Skill <|-- ShrillCrySkill
+Skill <|-- SonicboomSkill
+Skill <|-- MegaphoneSkill
+
+Chef ..> SauceCascadeSkill
+Chef ..> BurghealSkill
+Chef ..> CelestialReviveSkill
+MadSorcerer ..> BurningFlameSkill
+MadSorcerer ..> FlameWallSkill
+MadSorcerer ..> FlamePrisonSkill
+Dragon ..> SuperAttackSkill
+Dragon ..> ShrillCrySkill
+Dragon ..> SonicboomSkill
+Dragon ..> MegaphoneSkill
+
+Combatant o-- "*" StatusEffect : effets actifs
+StatusEffect <|-- SauceCascade
+StatusEffect <|-- ShrillCry
+StatusEffect <|-- FlamePrison
+
+SauceCascadeSkill ..> SauceCascade : pose
+ShrillCrySkill ..> ShrillCry : pose
+FlamePrisonSkill ..> FlamePrison : pose
+
+note right of Skill
+  **Template Method** : use() est fixe
+  (vérifie PC, recharge et cibles, dépense
+  les PC, lance la recharge) puis appelle
+  apply(), que chaque compétence redéfinit.
+end note
+
+note right of StatusEffect
+  **Template Method** : endTurn() est fixe
+  (compte les tours), chaque effet
+  redéfinit onTurnEnd() ou ses règles.
+end note
+@enduml

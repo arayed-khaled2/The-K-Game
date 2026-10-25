@@ -1,0 +1,46 @@
+@startuml 13-sequence-un-tour
+title Un tour de combat, du clic à l'écran
+autonumber
+
+actor Joueur
+participant ActionMenu
+participant BattleView
+participant TurnReplay
+participant GameState
+participant Battle
+participant "Action\n(Command)" as Action
+participant TheKApp
+
+Joueur -> ActionMenu : choisit une action\net une cible par héros
+ActionMenu -> BattleView : playTurn(actions)
+BattleView -> TurnReplay : recordTurn(...)
+TurnReplay -> GameState : playTurn(actions)
+GameState -> Battle : playTurn(actions)
+
+Battle -> Battle : l'IA choisit les coups ennemis
+Battle -> Battle : actions prioritaires, puis la pièce
+loop pour chaque action, dans l'ordre
+  alt l'action est encore possible
+    Battle -> Action : execute(battle)
+    Battle -> TurnReplay : onActionExecuted(action)
+    note right of TurnReplay : note un Step\navec les PV du moment
+  else cible morte ou action impossible
+    Battle -> Battle : action sautée
+  end
+end
+Battle -> Battle : fin de tour (effets, boucliers, recharges)
+
+opt le combat est fini
+  Battle -> TurnReplay : onBattleEnded(victoire)
+  GameState -> GameState : victoire : complete(nœud)\net équipe soignée
+  GameState -> TheKApp : onScreenChanged(écran)
+  TheKApp -> BattleView : whenFinished(...)
+  note right of TheKApp : attend la fin\ndes animations
+end
+
+loop tant qu'il reste un Step
+  BattleView -> TurnReplay : nextStep(...)
+  BattleView -> BattleView : animation de l'acteur,\nprojectile, effet, dégâts, phrase
+end
+BattleView -> Joueur : nouveau tour,\nou écran suivant
+@enduml

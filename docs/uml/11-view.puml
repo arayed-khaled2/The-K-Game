@@ -1,0 +1,105 @@
+@startuml 11-view
+title Affichage JavaFX (package thek.view)
+hide empty members
+left to right direction
+
+package "Écrans (JavaFX)" {
+  class TheKApp {
+    + start(stage : Stage)
+    + onScreenChanged(screen : GameScreen)
+  }
+  class MenuView
+  class MapView
+  class BattleView {
+    + whenFinished(task : Runnable)
+    + stop()
+  }
+  class EndView
+}
+
+package "Choisir les actions (JavaFX)" {
+  class ActionMenu {
+    + startTurn()
+    + getCurrentHero() : Hero
+  }
+  class TargetPicker {
+    + {static} validTargets(...) : List<Combatant>
+  }
+}
+
+package "Dessiner (JavaFX)" {
+  class PixelArt {
+    + draw(...)
+    + drawSprite(...)
+    + {static} font(size : double) : Font
+  }
+  class HudPainter {
+    + draw(gc : GraphicsContext)
+  }
+}
+
+package "Logique sans JavaFX (testée)" {
+  class TurnReplay {
+    + recordTurn(playTurn : Runnable)
+    + nextStep(alive : List<Combatant>) : boolean
+    + heroState(hero : Hero) : HeroState
+  }
+  class ActionAnimations {
+    + {static} actorAnimation(...) : String
+    + {static} projectile(action : Action) : String
+    + {static} effect(action : Action) : String
+  }
+  class ActionText {
+    + {static} sentence(...) : String
+  }
+  class AnimationCatalog {
+    + get(id : String) : Animation
+  }
+  class FighterSprite {
+    + play(id : String)
+    + update(ms : long)
+    + currentFrame() : int
+  }
+  class Formation {
+    + {static} heroX(index : int) : int
+    + {static} enemyX(slot : int) : int
+  }
+}
+
+interface GameListener <<Observer>>
+interface BattleListener <<Observer>>
+class GameState
+
+GameListener <|.. TheKApp
+BattleListener <|.. TurnReplay
+
+TheKApp --> GameState : écoute
+TheKApp ..> MenuView : crée
+TheKApp ..> MapView : crée
+TheKApp ..> BattleView : crée
+TheKApp ..> EndView : crée
+
+BattleView --> ActionMenu
+BattleView --> TurnReplay
+BattleView --> HudPainter
+BattleView --> "*" FighterSprite
+ActionMenu --> TargetPicker
+TurnReplay ..> ActionAnimations
+TurnReplay ..> ActionText
+FighterSprite --> AnimationCatalog
+FighterSprite ..> Formation : position
+HudPainter --> PixelArt
+BattleView --> PixelArt
+
+note bottom of TurnReplay
+  Battle joue tout le tour d'un coup.
+  TurnReplay (Observer) note chaque action
+  avec les PV du moment, puis BattleView
+  les rejoue une par une avec les animations.
+end note
+
+note top of TheKApp
+  **Observer** : TheKApp écoute GameState
+  et affiche l'écran demandé.
+end note
+@enduml
